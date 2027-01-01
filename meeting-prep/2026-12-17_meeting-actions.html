@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Experience centre kickoff, 17 Dec: who does what, by when</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;background:#F6F4EF;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#1F1E1C;padding:48px 56px 40px}
+h1{font-size:38px;font-weight:600;letter-spacing:-.5px}
+.sub{font-size:17px;color:#6B6862;margin-top:6px}
+.sec{font-size:13px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#8A867E;margin:34px 0 12px}
+/* timeline */
+.tl{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr;gap:0;position:relative}
+.tl:before{content:"";position:absolute;left:14px;right:14px;top:15px;height:3px;background:#D9D5CC}
+.ms{position:relative;padding-right:24px}
+.dot{width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid #BDB8AE;position:relative;z-index:1}
+.ms.a .dot{border-color:#2F6FD0}
+.ms.b .dot{border-color:#D9822B;background:#D9822B}
+.ms .d{font-size:22px;font-weight:600;margin-top:10px}
+.ms.b .d{color:#B4650F}
+.ms .t{font-size:15px;color:#4A4741;margin-top:3px;line-height:1.4}
+/* lanes */
+.grid{display:grid;grid-template-columns:330px repeat(4,1fr);gap:8px}
+.colh{font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px;background:#E9E6DF;color:#4A4741}
+.colh.hot{background:#F7E3CC;color:#9A5410}
+.person{border-radius:12px;padding:14px 16px;border-left:6px solid;background:#fff}
+.person .nm{font-size:22px;font-weight:600}
+.person .rl{font-size:13px;color:#7A766E;margin-bottom:8px}
+.person ul{list-style:none}
+.person li{font-size:14px;line-height:1.45;color:#3B3934;padding-left:12px;position:relative;margin-top:4px}
+.person li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#B8B3A8}
+.person q{font-style:italic;color:#1F1E1C}
+.cell{border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.45)}
+.task{background:#fff;border-radius:8px;padding:9px 11px;font-size:15px;line-height:1.38;border:1px solid #E2DED5}
+.task small{display:block;font-size:12.5px;color:#7A766E;margin-top:2px}
+.key{font-weight:600}
+.mike .person{border-color:#D9822B}.mike .task{border-left:4px solid #D9822B}
+.robin .person{border-color:#2F6FD0}.robin .task{border-left:4px solid #2F6FD0}
+.terry .person{border-color:#2E9A6A}.terry .task{border-left:4px solid #2E9A6A}
+.you .person{border-color:#7B5BD6;background:#F1EDFC}.you .task{border-left:4px solid #7B5BD6;background:#FBFAFF}
+.you .cell{background:#E9E3FA}
+.minor .person{border-color:#B8B3A8;background:#EFEDE8;padding:10px 14px}
+.minor .person .nm{font-size:17px;color:#55524C}
+.minor .task{background:transparent;border:1px dashed #C4BFB4;color:#55524C;font-size:14px}
+.minor .cell{background:transparent}
+.r{display:contents}
+.lanegap{grid-column:1/-1;height:4px}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:20px;margin-right:4px;vertical-align:1px}
+.b-mike{background:#F7E3CC;color:#9A5410}.b-robin{background:#DCE7F8;color:#1F4E98}.b-terry{background:#D6EFE3;color:#1C6B47}.b-you{background:#E5DDFA;color:#563BA8}.b-oth{background:#E9E6DF;color:#5C5952}
+/* tour */
+.tour{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid #E2DED5;position:relative}
+.step .n{font-size:13px;font-weight:700;color:#9A5410}
+.step .s{font-size:16px;font-weight:600;margin:3px 0 6px;line-height:1.3}
+.step .x{font-size:13.5px;color:#5C5952;line-height:1.4}
+.step:after{content:"→";position:absolute;right:-13px;top:40%;font-size:18px;color:#B8B3A8}
+.step:nth-child(4n):after{content:""}
+.step.warn{background:#FFF7EC;border-color:#F0D3AE}
+/* bottom */
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{background:#fff;border-radius:14px;padding:18px 22px;border:1px solid #E2DED5}
+.box h3{font-size:18px;font-weight:600;margin-bottom:10px}
+.dep{display:grid;grid-template-columns:150px 34px 1fr;align-items:center;font-size:15px;padding:7px 0;border-top:1px solid #EEEBE5}
+.dep:first-of-type{border-top:0}
+.dep .ar{color:#B8B3A8;font-size:18px;text-align:center}
+.private{background:#2B2930;color:#EDEAF5;border:0}
+.private h3{color:#fff}
+.private li{font-size:15px;line-height:1.5;margin:6px 0 0 18px}
+.private .tag{font-size:11.5px;font-weight:700;letter-spacing:1px;background:#7B5BD6;color:#fff;padding:3px 8px;border-radius:20px;margin-left:8px;vertical-align:3px}
+.foot{font-size:13px;color:#8A867E;margin-top:22px;line-height:1.5}
+</style></head><body>
+
+<h1>Experience centre kickoff: who does what, by when</h1>
+<div class="sub">Meeting 17 Dec 2026, 10:12–11:32 · Mike left at 10:52 · Focus: Mike, Robin, Terry and you (Kayden, Andrew and “David” shown in grey)</div>
+
+<div class="sec">The deadlines</div>
+<div class="tl">
+  <div class="ms a"><div class="dot"></div><div class="d">Now → end Dec</div><div class="t">Lists, plans and owners. Green wall finished in 1–2 weeks.</div></div>
+  <div class="ms a"><div class="dot"></div><div class="d">6 Jan</div><div class="t">Six Seven goes live at Novotel: grand opening.</div></div>
+  <div class="ms b"><div class="dot"></div><div class="d">28 Jan · first go-live</div><div class="t">Finnish board delegation visits the centre. Robin: this is go-live <b>whether they come or not</b>. Nobody else invited before then.</div></div>
+  <div class="ms"><div class="dot"></div><div class="d">After</div><div class="t">Temasek showcase, more hotels, more robot types (security, cleaning, delivery).</div></div>
+</div>
+
+<div class="sec">Who is in charge of what</div>
+<div class="grid">
+  <div></div>
+  <div class="colh">Now → end Dec</div>
+  <div class="colh">By 6 Jan</div>
+  <div class="colh hot">By 28 Jan</div>
+  <div class="colh">No date given</div>
+
+  <div class="r mike">
+    <div class="person"><div class="nm">Mike</div><div class="rl">CEO · pays for everything</div><ul>
+      <li>Put Robin in charge: <q>Robin, you lead the discussion.</q></li>
+      <li>Business model: robot leasing, “robots as a service”. Novotel first, then other hotels.</li>
+      <li>Wants more robot types in the centre: security, pool cleaning, delivery, housekeeping.</li></ul></div>
+    <div class="cell"><div class="task"><span class="key">Send the robot list</span> (current + incoming) to Robin &amp; Andrew</div><div class="task">Green wall finished, then renovation is complete</div></div>
+    <div class="cell"><div class="task"><span class="key">Novotel grand opening</span> with Six Seven</div></div>
+    <div class="cell"></div>
+    <div class="cell"><div class="task">Confirm the wheeled humanoid: model + delivery date</div><div class="task">Yen joins in Jan to build the ops platform</div><div class="task">Command-centre platform: build in-house or use a vendor?<small>Raised, not decided</small></div></div>
+  </div>
+  <div class="lanegap"></div>
+
+  <div class="r robin">
+    <div class="person"><div class="nm">Robin</div><div class="rl">COO · leads the experience centre</div><ul>
+      <li><q>28 Jan is our first go-live.</q></li>
+      <li>The robot is the host: <q>not you, not me.</q></li>
+      <li>Wants real work, not shows: <q>Performative is not wow anymore.</q></li>
+      <li>Says the centre has no wow factor yet.</li></ul></div>
+    <div class="cell"><div class="task"><span class="key">Working group</span> with one owner per area</div><div class="task">Renovation touch-ups + plan for each room<small>Rachel places the orders</small></div></div>
+    <div class="cell"></div>
+    <div class="cell"><div class="task">Email the <span class="key">KONE MD</span> to bring the Finnish ambassador</div><div class="task"><span class="key">Go-live</span>: robot-hosted tour (see below)</div></div>
+    <div class="cell"><div class="task">Show 24 IFM + cameras as the <span class="key">business case</span></div><div class="task">Remove the car-park unit unless it works; add a small 24 IFM corner with a QR code</div></div>
+  </div>
+  <div class="lanegap"></div>
+
+  <div class="r terry">
+    <div class="person"><div class="nm">Terry</div><div class="rl">IT director · cameras &amp; integration</div><ul>
+      <li>ZK Teco cameras already detect falls, slips, phone-while-walking.</li>
+      <li>On linking to 24 IFM: <q>We can… provide the API.</q></li>
+      <li><q>Tell me what you need, then I know what to test.</q></li></ul></div>
+    <div class="cell"><div class="task"><span class="key">Share the list</span> of what the cameras can detect</div></div>
+    <div class="cell"></div>
+    <div class="cell"><div class="task"><span class="key">Test accuracy</span> on our scenarios<small>90–99% wanted for demos</small></div><div class="task">Camera alerts show up in <span class="key">24 IFM</span></div><div class="task">Spill / fall alert demo <span class="badge b-you">with you</span></div></div>
+    <div class="cell"><div class="task">Car-park unit: keep for Wi-Fi tests, mount it out of sight</div></div>
+  </div>
+  <div class="lanegap"></div>
+
+  <div class="r you">
+    <div class="person"><div class="nm">You</div><div class="rl">Robotics · the one who builds it</div><ul>
+      <li>Same robot as Novotel, adapted to host the centre.</li>
+      <li>Only 3 humanoids on site on 28 Jan (1 stays at Novotel).</li>
+      <li>Bed-making and toilet cleaning not ready: show the training instead.</li>
+      <li>In talks with Novotel on paying staff for data collection.</li></ul></div>
+    <div class="cell"><div class="task"><span class="key">Send a “100% / 80% doable” list</span> to Robin &amp; Andrew</div><div class="task">Ask Mike: which robots are coming? Robot dog?</div></div>
+    <div class="cell"><div class="task"><span class="key">Six Seven live</span> at Novotel</div></div>
+    <div class="cell"><div class="task"><span class="key">Robot host</span>: greets, guides, hands over</div><div class="task">3-robot dance + “still learning” demo</div><div class="task">Finnish greetings</div><div class="task">Data + footage from Novotel cleaners<small>Your aim, not promised</small></div></div>
+    <div class="cell"><div class="task">Work from the office after the Novotel launch</div><div class="task">Data-collection kit at the centre<small>Mike named “Jackson or Alroy”</small></div><div class="task">Names for the other robots (Alpha?)</div></div>
+  </div>
+  <div class="lanegap"></div>
+
+  <div class="r minor">
+    <div class="person"><div class="nm">Kayden</div><div class="rl">IFM integration · go-to person for visitors</div></div>
+    <div class="cell"><div class="task">Requirements + challenges list; plan by end of month</div></div>
+    <div class="cell"></div>
+    <div class="cell"><div class="task">Command-centre screen: Singapore map of all sites</div></div>
+    <div class="cell"><div class="task">Tell Terry what to test</div></div>
+  </div>
+  <div class="r minor">
+    <div class="person"><div class="nm">Andrew</div><div class="rl">Planning · customer journey</div></div>
+    <div class="cell"><div class="task">Map the visitor journey; set goals, work backwards</div></div>
+    <div class="cell"></div>
+    <div class="cell"><div class="task">Storyboard the tour with you</div></div>
+    <div class="cell"></div>
+  </div>
+  <div class="r minor">
+    <div class="person"><div class="nm">“David”</div><div class="rl">Named by Robin · not sure who</div></div>
+    <div class="cell"><div class="task">Check renovation; make sure the cameras work</div></div>
+    <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+  </div>
+</div>
+
+<div class="sec">The 28 Jan visit, as Robin described it (about 1 hour)</div>
+<div class="tour">
+  <div class="step"><div class="n">1</div><div class="s">Robot greets them at the door</div><div class="x">“Good morning, Finnish delegation.” Robots already working in the background.</div><div style="margin-top:8px"><span class="badge b-you">You</span></div></div>
+  <div class="step"><div class="n">2</div><div class="s">Robot walks them to the command centre</div><div class="x">Same guiding as Novotel.</div><div style="margin-top:8px"><span class="badge b-you">You</span></div></div>
+  <div class="step"><div class="n">3</div><div class="s">Command-centre briefing</div><div class="x">Singapore map of all sites, then 24 IFM.</div><div style="margin-top:8px"><span class="badge b-oth">Kayden</span></div></div>
+  <div class="step"><div class="n">4</div><div class="s">Robotics area: dance</div><div class="x">Two robots on standby join the host. Keep it short.</div><div style="margin-top:8px"><span class="badge b-you">You</span></div></div>
+  <div class="step warn"><div class="n">5</div><div class="s">“I’m still learning” demo</div><div class="x">Show the training, not a finished bed or toilet. Make it funny.</div><div style="margin-top:8px"><span class="badge b-you">You</span></div></div>
+  <div class="step"><div class="n">6</div><div class="s">Spill → camera alert → robot</div><div class="x">Water is spilled on purpose; the alert appears on screen.</div><div style="margin-top:8px"><span class="badge b-terry">Terry</span><span class="badge b-you">You</span></div></div>
+  <div class="step"><div class="n">7</div><div class="s">Future plans</div><div class="x">Short video of where we’re heading.</div><div style="margin-top:8px"><span class="badge b-robin">Robin</span><span class="badge b-oth">Kayden</span></div></div>
+  <div class="step"><div class="n">8</div><div class="s">Drinks on a tray, group photo</div><div class="x">A robot offers drinks; no cup-holding needed.</div><div style="margin-top:8px"><span class="badge b-you">You</span></div></div>
+</div>
+
+<div class="sec">Before you go</div>
+<div class="bottom">
+  <div class="box"><h3>Who is waiting on whom</h3>
+    <div class="dep"><span><span class="badge b-you">You</span></span><span class="ar">←</span><span><span class="badge b-mike">Mike</span> the list of robots that are coming</span></div>
+    <div class="dep"><span><span class="badge b-robin">Robin</span><span class="badge b-oth">Andrew</span></span><span class="ar">←</span><span><span class="badge b-you">You</span> what the robots can really do by 28 Jan</span></div>
+    <div class="dep"><span><span class="badge b-terry">Terry</span></span><span class="ar">←</span><span><span class="badge b-oth">Kayden</span> which situations the cameras must detect</span></div>
+    <div class="dep"><span><span class="badge b-oth">Kayden</span></span><span class="ar">←</span><span><span class="badge b-terry">Terry</span> how accurate the cameras really are</span></div>
+    <div class="dep"><span>Everyone</span><span class="ar">←</span><span><span class="badge b-robin">Robin</span> named owners in the working group</span></div>
+  </div>
+  <div class="box private"><h3>Notes for you<span class="tag">PRIVATE</span></h3><ul>
+    <li>Your “doable” list is what everyone is waiting for. Andrew: “This is literally our first meeting about this.” Send it first and you shape the plan.</li>
+    <li>Robin values useful work over shows. Lead with the spill response, serving and “still learning”; keep the dance short.</li>
+    <li>Terry is your natural partner: his cameras + your robot make the best demo.</li>
+    <li>Tight run: Novotel on 6 Jan, the centre 3 weeks later, with 3 humanoids.</li>
+    <li>Ask Robin who “David” is.</li></ul></div>
+</div>
+
+<div class="foot">From the meeting transcript. The recording could only tell five voices apart and often mixed them up, so who said what was worked out from names and context: treat it as approximate. A side conversation after 11:32 is left out.</div>
+</body></html>

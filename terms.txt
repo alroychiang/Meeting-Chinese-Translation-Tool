@@ -1,0 +1,23 @@
+# Words the speech recognizer should expect: names, products, jargon. One per line.
+# "english = 中文" also forces how a term is translated.
+#
+# Jackson
+# KPI
+# roadmap = 路线图
+
+# 17 Dec meeting
+Six Seven
+Novotel
+Caleb
+Wai Yang
+Ming Hui
+Noel
+Piotr
+Leslie
+Jackson
+BrainCo
+G1 EDU
+G1-D
+VLA
+Merlion
+JBL

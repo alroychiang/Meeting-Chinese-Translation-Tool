@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictation test</title>
+<meta name="claude:search" content="A live meeting translator that listens through the microphone and translates Mandarin Chinese and English while you speak. The left side shows Chinese you hear with pinyin and the English underneath; the right side shows the Chinese for English words you say, with pinyin above and meanings below each word. Dark two-column screen with a Start button, like a live captioning or interpreter tool.">
+<style>
+:root{color-scheme:dark;--bg:#111317;--panel:#181b21;--card:#1f232b;--line:#2b3039;--text:#e9ecf1;--dim:#8b93a1;--faint:#5d6573;--them:#6cb6ff;--me:#f5b85a;--live:#9aa3b2;--ok:#4cc38a;--bad:#ff6b6b;--scale:1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+body{display:flex;flex-direction:column;font-size:calc(16px * var(--scale))}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+button{background:#2a2f39;color:var(--text);border:1px solid #3a404c;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+button:hover{background:#343a46}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+#toggle{font-weight:600;min-width:96px}
+#toggle.on{background:#5a1f24;border-color:#a13a43}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--faint);display:inline-block}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+#status{color:var(--dim)}
+.spacer{flex:1}
+label{color:var(--dim);display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+details{position:relative}
+summary{list-style:none;cursor:pointer;color:var(--dim);border:1px solid #3a404c;border-radius:8px;padding:6px 12px}
+summary::-webkit-details-marker{display:none}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:min(460px,92vw);font-size:15px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.pop ol{margin:0 0 10px;padding-left:1.2em;display:grid;gap:8px}
+.pop .py{color:var(--dim);font-size:13px}
+.pop form{display:flex;gap:6px}
+.pop input{flex:1;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #3a404c;background:var(--bg);color:var(--text)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+section{display:flex;flex-direction:column;min-height:0}
+section+section{border-left:1px solid var(--line)}
+h2{margin:0;padding:8px 14px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);background:var(--panel)}
+#them h2 b{color:var(--them)}#me h2 b{color:var(--me)}
+.feed{flex:1;overflow-y:auto;padding:12px 14px 40vh}
+.empty{color:var(--faint);font-size:14px;padding:20px 4px;line-height:1.6}
+.card{background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:10px;border-left:3px solid transparent}
+#them .card{border-left-color:var(--them)}#me .card{border-left-color:var(--me)}
+.card.open{box-shadow:0 0 0 1px #3a4250}
+.meta{font-size:12px;color:var(--faint);margin-bottom:4px;display:flex;gap:8px;flex-wrap:wrap}
+.zh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px;line-height:1.15}
+.w{display:inline-flex;flex-direction:column;align-items:center}
+.w .py{font-size:.72em;color:var(--dim);white-space:nowrap}
+.w .hz{font-size:1.5em}
+.w .en{font-size:.62em;color:var(--faint);max-width:9em;text-align:center;line-height:1.15;margin-top:2px}
+.w.p .hz{color:var(--dim)}
+.w.lat .hz{color:var(--me);font-size:1.2em}
+.live .w,.w.live{opacity:.6}
+.hide-py .py,.hide-en .en{display:none}
+.english{font-size:1.35em;line-height:1.35;margin-top:6px}
+.wait{color:var(--live);opacity:.7}
+.orig{color:var(--dim);font-size:.95em;line-height:1.4}
+.orig mark{background:none;color:var(--me);font-weight:600}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.term{background:#2c2618;border:1px solid #5c4a22;border-radius:8px;padding:5px 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.term .src{color:var(--me);font-size:.95em}.term .arrow{color:var(--faint)}.term .hz{font-size:1.7em}.term .py{font-size:1.05em}.term .gl{color:var(--faint);font-size:.75em}
+.label{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+.err{color:var(--bad);font-size:.85em;margin-top:6px}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}section+section{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <button id="toggle" disabled>Loading…</button>
+  <span class="dot" id="dot"></span>
+  <span id="status">Starting up…</span>
+  <span class="spacer"></span>
+  <label><input type="checkbox" id="optPy" checked> pinyin (left)</label>
+  <label><input type="checkbox" id="optEn"> meanings (left)</label>
+  <button id="smaller" title="Smaller text">A−</button>
+  <button id="bigger" title="Bigger text">A+</button>
+  <button id="copy">Copy results</button>
+  <details>
+    <summary>Test sentences</summary>
+    <div class="pop">
+      <ol>
+        <li>这个季度我们的营收增长了百分之二十。<br><span class="py">zhège jìdù wǒmen de yíngshōu zēngzhǎng le bǎifēnzhī èrshí</span></li>
+        <li>所以我觉得，Jackson 不应该继续这个 direction，在这个 project 上。<br><span class="py">suǒyǐ wǒ juéde, Jackson bù yīnggāi jìxù zhège direction, zài zhège project shàng</span></li>
+        <li>We should focus on the Shanghai market first.</li>
+      </ol>
+      <form id="typeForm"><input id="typeIn" placeholder="Or type a sentence to test" autocomplete="off"><button type="submit">Send</button></form>
+    </div>
+  </details>
+</header>
+<main>
+  <section id="them">
+    <h2><b>Them</b> → English</h2>
+    <div class="feed" id="themFeed"><div class="empty">Chinese you hear shows up here as you speak, with the English translation underneath.</div></div>
+  </section>
+  <section id="me">
+    <h2><b>Me</b> → 中文 + pinyin</h2>
+    <div class="feed" id="meFeed"><div class="empty">When you say English words, even mid-Chinese sentence, the Chinese to use appears here with pinyin and meaning, while you're still talking.</div></div>
+  </section>
+</main>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CJK = /[㐀-鿿]/, LATIN = /[A-Za-z][A-Za-z'’\-]*/g;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+// ---------- offline dictionary: word -> "pinyin\tmeaning" ----------
+let DICT = null;
+fetch("dict.json").then((r) => r.json()).then((d) => { DICT = d; rerenderAll(); }).catch(() => {});
+
+// Split a run of Chinese into words: longest dictionary match from the left and from the
+// right; keep whichever gives fewer words (then fewer single characters).
+const known = (w) => w.length === 1 || !!(DICT && DICT[w]);
+function forward(run) {
+  const out = [];
+  for (let i = 0; i < run.length;) {
+    let len = Math.min(4, run.length - i);
+    while (len > 1 && !known(run.slice(i, i + len))) len--;
+    out.push(run.slice(i, i + len)); i += len;
+  }
+  return out;
+}
+function backward(run) {
+  const out = [];
+  for (let j = run.length; j > 0;) {
+    let len = Math.min(4, j);
+    while (len > 1 && !known(run.slice(j - len, j))) len--;
+    out.unshift(run.slice(j - len, j)); j -= len;
+  }
+  return out;
+}
+const singles = (ws) => ws.filter((w) => w.length === 1).length;
+function segment(run) {
+  const f = forward(run), b = backward(run);
+  if (f.length !== b.length) return f.length < b.length ? f : b;
+  return singles(f) < singles(b) ? f : b;
+}
+
+// Words with pinyin ('py') and meaning ('en'); English words and punctuation stay plain.
+function annotate(text) {
+  const out = [];
+  for (const piece of String(text).split(/([㐀-鿿]+)/)) {
+    if (!piece) continue;
+    if (CJK.test(piece[0])) {
+      for (const w of segment(piece)) {
+        const [py, en] = (DICT && DICT[w] ? DICT[w] : "\t").split("\t");
+        out.push({ w, py: py || "", en: en || "" });
+      }
+    } else {
+      for (const part of piece.split(/(\s+|[，。！？、；：“”‘’（）《》,.!?;:()"])/)) if (part && part.trim()) out.push({ w: part.trim() });
+    }
+  }
+  return out;
+}
+const pinyinOf = (zh) => annotate(zh).filter((x) => x.py).map((x) => x.py).join(" ");
+const glossOf = (zh) => (DICT && DICT[zh] ? DICT[zh].split("\t")[1] : "");
+
+function wordsHTML(text, extra = "") {
+  return annotate(text || "").map((w) => {
+    if (w.py !== undefined) return `<span class="w${extra}"><span class="py">${esc(w.py) || "&nbsp;"}</span><span class="hz">${esc(w.w)}</span><span class="en">${esc(w.en) || "&nbsp;"}</span></span>`;
+    const latin = /[A-Za-z]/.test(w.w);
+    return `<span class="w ${latin ? "lat" : "p"}${extra}"><span class="py">&nbsp;</span><span class="hz">${esc(w.w)}</span><span class="en">&nbsp;</span></span>`;
+  }).join("");
+}
+const markLatin = (s) => esc(s).replace(LATIN, (m) => `<mark>${m}</mark>`);
+
+// ---------- options ----------
+let scale = parseFloat(store.get("scale") || "1");
+const setScale = (s) => { scale = Math.max(0.6, Math.round(s * 10) / 10); store.set("scale", scale); document.documentElement.style.setProperty("--scale", scale); };
+setScale(scale);
+$("bigger").onclick = () => setScale(scale + 0.1);
+$("smaller").onclick = () => setScale(scale - 0.1);
+for (const id of ["optPy", "optEn"]) {
+  const v = store.get(id);
+  if (v !== null) $(id).checked = v === "1";
+  $(id).addEventListener("change", () => { store.set(id, $(id).checked ? "1" : "0"); applyOpts(); });
+}
+function applyOpts() {
+  $("themFeed").classList.toggle("hide-py", !$("optPy").checked);
+  $("themFeed").classList.toggle("hide-en", !$("optEn").checked);
+}
+applyOpts();
+
+// ---------- segments ----------
+const segs = [];
+let current = null, nextId = 1;
+const stamp = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function newSeg() { const s = { id: nextId++, time: stamp(), text: "", final: false, en: "", zh: "", terms: [], asked: "", busy: false, ctl: null, err: "" }; segs.push(s); return s; }
+
+function onPartial(text) {
+  if (!current) current = newSeg();
+  current.text = text;
+  render(current);
+  translateSoon(current);
+}
+function onFinal(text) {
+  const s = current || newSeg();
+  current = null;
+  s.text = String(text || "").trim() || s.text;
+  s.final = true;
+  if (!s.text) return;
+  render(s);
+  if (s.busy && s.ctl && s.asked !== s.text) s.ctl.abort();  // the finished sentence wins
+  translateSoon(s);
+}
+
+// ---------- live translation: one call in flight per sentence; the newest text goes next ----------
+let sample = null, claudeOff = "", backoffUntil = 0;
+
+const PROMPT = (text, final) => `You are a live interpreter in a face-to-face business meeting, mainland Mandarin <-> English.
+The text is live speech recognition${final ? "" : " of a sentence that is still being spoken (it may stop mid-phrase)"}. It may mix Chinese and English and may contain recognition errors: use your best guess.
+
+Write only these lines, nothing else, in this order:
+TERM: <English word or phrase as spoken> = <the Chinese the speaker should use here>   (one line for each English word or phrase inside Chinese speech; skip person and brand names; none if there are none)
+EN: <natural English for the whole text>   (only if the text contains Chinese)
+ZH: <natural Mandarin, simplified characters, for the whole text>   (only if the text contains English)
+
+Text: """${text}"""`;
+
+// While an answer is still streaming, its unfinished last line only fills an empty field,
+// so a newer translation never flickers over a complete older one.
+function parse(s, out, streaming) {
+  const terms = [];
+  let en = "", zh = "";
+  const lines = out.split("\n");
+  const partial = streaming ? lines.pop() : null;
+  if (partial) {
+    const p = partial.trim();
+    if (p.startsWith("EN:") && !s.en) s.en = p.slice(3).trim();
+    if (p.startsWith("ZH:") && !s.zh) s.zh = p.slice(3).trim();
+  }
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.startsWith("TERM:") && line.includes("=")) {
+      const [a, b] = line.slice(5).split("=");
+      if (a.trim() && b && b.trim()) terms.push({ src: a.trim(), zh: b.trim() });
+    } else if (line.startsWith("EN:")) en = line.slice(3).trim();
+    else if (line.startsWith("ZH:")) zh = line.slice(3).trim();
+  }
+  if (terms.length >= (streaming ? s.terms.length : 1)) s.terms = terms;
+  if (en) s.en = en;
+  if (zh) s.zh = zh;
+}
+
+function translateSoon(s) {
+  if (!sample || claudeOff || s.busy) return;
+  if (!s.final && Date.now() < backoffUntil) return;
+  if (s.text === s.asked || s.text.length < 2) return;
+  run(s);
+}
+
+function run(s) {
+  const text = s.text, final = s.final;
+  s.asked = text;
+  s.busy = true;
+  const ctl = new AbortController();
+  s.ctl = ctl;
+  sample(PROMPT(text, final), { modelTier: "quick", signal: ctl.signal, onText: ({ text: out }) => { parse(s, out, true); render(s); } })
+    .then(({ text: out }) => { parse(s, out, false); s.err = ""; })
+    .catch((e) => {
+      const code = e?.code || "upstream_error";
+      if (code === "cancelled") return;
+      if (code === "rate_limited") { backoffUntil = Date.now() + 4000; if (final) s.err = "Claude is busy or a usage limit was hit; this line wasn't translated."; }
+      else if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(code)) { claudeOff = "Claude isn't allowed on this page, so there's no translation."; setStatus(); }
+      else if (final) s.err = "Couldn't reach Claude for this line.";
+    })
+    .finally(() => {
+      s.busy = false;
+      s.ctl = null;
+      render(s);
+      translateSoon(s);  // text moved on while we waited: translate the newest version
+    });
+}
+
+// ---------- rendering (same layout as the main tool) ----------
+const els = { them: new Map(), me: new Map() };
+function upsert(side, s, show, html) {
+  const feed = $(side === "them" ? "themFeed" : "meFeed");
+  let el = els[side].get(s.id);
+  if (!show) { if (el) { el.remove(); els[side].delete(s.id); } return; }
+  const empty = feed.querySelector(".empty");
+  if (empty) empty.remove();
+  const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < window.innerHeight * 0.45;
+  if (!el) { el = document.createElement("div"); el.className = "card"; feed.appendChild(el); els[side].set(s.id, el); }
+  el.classList.toggle("open", !s.final);
+  el.innerHTML = html;
+  if (atBottom) feed.scrollTop = feed.scrollHeight;
+}
+
+function render(s) {
+  const hasZh = CJK.test(s.text), hasEn = /[A-Za-z]/.test(s.text);
+  const live = s.final ? "" : " live";
+  const meta = `<div class="meta"><span>${s.time}</span>${s.final ? "" : "<span>speaking…</span>"}</div>`;
+  const err = s.err ? `<div class="err">${esc(s.err)}</div>` : "";
+  upsert("them", s, hasZh, `${meta}
+    <div class="zh">${wordsHTML(s.text, live)}</div>
+    <div class="english">${s.en ? esc(s.en) : `<span class="wait">${claudeOff ? "" : "…"}</span>`}</div>${err}`);
+  const terms = s.terms.map((t) => `<span class="term"><span class="src">${esc(t.src)}</span><span class="arrow">→</span><span class="hz">${esc(t.zh)}</span><span class="py">${esc(pinyinOf(t.zh))}</span><span class="gl">${esc(glossOf(t.zh))}</span></span>`).join("");
+  upsert("me", s, hasEn, `${meta}
+    <div class="orig">${markLatin(s.text)}</div>
+    ${terms ? `<div class="terms">${terms}</div>` : ""}
+    ${s.zh ? `<div class="label">${hasZh ? "Whole sentence" : "Chinese"}</div><div class="zh">${wordsHTML(s.zh)}</div>` : (!hasZh && !claudeOff ? `<div class="wait">…</div>` : "")}${err}`);
+}
+function rerenderAll() { for (const s of segs) render(s); }
+
+// ---------- microphone ----------
+let dict = null, listening = false, micNote = "Starting up…";
+function setStatus() {
+  const t = $("toggle");
+  t.textContent = listening ? "■ Stop" : "● Start";
+  t.classList.toggle("on", listening);
+  $("dot").className = "dot " + (listening ? "ok" : "");
+  $("status").textContent = micNote + (claudeOff ? " · " + claudeOff : "");
+}
+
+$("toggle").addEventListener("click", () => {
+  if (!dict) return;
+  if (listening) { dict.stop().catch(() => {}); return; }
+  dict.start().catch((e) => {
+    const code = e?.code || e?.message || String(e);
+    micNote = code === "not_granted" ? "Microphone access was declined. Use Test sentences → type instead." : `Couldn't start the microphone (${code}). Try again.`;
+    if (code === "not_granted") $("toggle").disabled = true;
+    setStatus();
+  });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && e.target === document.body) { e.preventDefault(); $("toggle").click(); }
+});
+
+$("typeForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("typeIn").value.trim();
+  if (!v) return;
+  current = null;
+  onPartial(v);
+  onFinal(v);
+  $("typeIn").value = "";
+});
+
+$("copy").addEventListener("click", () => {
+  const out = segs.filter((s) => s.text).map((s, i) =>
+    `${i + 1}. [${s.time}] ${s.text}${s.en ? "\n   EN: " + s.en : ""}${s.zh ? "\n   ZH: " + s.zh : ""}${s.terms.length ? "\n   terms: " + s.terms.map((t) => `${t.src} → ${t.zh}`).join("; ") : ""}`).join("\n");
+  navigator.clipboard.writeText(out || "(nothing yet)").then(() => { $("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy results"; }, 1500); }).catch(() => {});
+});
+
+if (!window.claude) {
+  micNote = "Open this page in the Claude app to use the microphone.";
+  setStatus();
+  $("toggle").textContent = "No mic";
+} else {
+  claude.use("sample").then((s) => { sample = s; if (!s) claudeOff = "Claude isn't available here, so there's no translation."; setStatus(); });
+  claude.use("dictation").then((d) => {
+    dict = d;
+    if (!d) { micNote = "Dictation isn't offered here: open the page in the Claude desktop app's chat window or in Chrome."; $("toggle").textContent = "No mic"; setStatus(); return; }
+    d.onPartial(({ text }) => onPartial(text));
+    d.onFinal(({ text }) => onFinal(text));
+    d.onState(({ state, reason }) => {
+      listening = state === "listening";
+      micNote = listening ? "Listening" : reason && !["stopped", "viewer_stopped"].includes(reason) ? `Stopped (${reason}). Press Start to listen again.` : "Press Start (or space bar), then speak";
+      if (!listening && current) onFinal(current.text);
+      setStatus();
+    });
+    $("toggle").disabled = false;
+    micNote = "Press Start (or space bar), then speak";
+    setStatus();
+  });
+}
+}
+</script>
+</body>
+</html>
